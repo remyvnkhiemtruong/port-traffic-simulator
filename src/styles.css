@@ -1,11 +1,13 @@
 @import "tailwindcss";
 @theme {
-  --font-sans: "Segoe UI", Arial, sans-serif;
+  --font-sans: "Be Vietnam Pro", Inter, system-ui, -apple-system, sans-serif;
 }
 :root {
-  font-family: "Segoe UI", Arial, sans-serif;
-  color: #dceaf1;
-  background: #0b1620;
+  --hcmue-primary: #1e3a5f;
+  --hcmue-primary-hover: #162d4a;
+  font-family: "Be Vietnam Pro", Inter, system-ui, -apple-system, sans-serif;
+  color: #f1f5f9;
+  background: #020617;
   color-scheme: dark;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
@@ -15,6 +17,19 @@
 }
 body {
   margin: 0;
+  background: #020617;
+  color: #f1f5f9;
+}
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
 }
 button,
 input,
@@ -30,50 +45,50 @@ button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #62dfbf;
+  outline: 2px solid #38bdf8;
 }
 button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #1a303e;
-  color: #cfe0e8;
-  border: 1px solid #314957;
-  border-radius: 7px;
+  background: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  border-radius: 8px;
   padding: 10px 12px;
   font-size: 12px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s;
 }
 button:hover {
-  background: #254353;
+  background: #1e293b;
 }
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 button.primary {
-  background: #5cddbd;
-  border-color: #5cddbd;
-  color: #102f30;
-  font-weight: 650;
+  background: #1e3a5f;
+  border-color: #38bdf8;
+  color: #ffffff;
+  font-weight: 600;
 }
 .primary:hover {
-  background: #8ceace;
+  background: #162d4a;
 }
 select {
-  background: #0c1f2c;
-  border: 1px solid #304655;
+  background: #0f172a;
+  border: 1px solid #334155;
   padding: 10px;
-  border-radius: 6px;
-  color: #d8e6ed;
+  border-radius: 8px;
+  color: #f1f5f9;
   min-width: 0;
   font-size: 12px;
 }
 input[type="range"] {
   width: 100%;
-  accent-color: #5bdbbb;
+  accent-color: #38bdf8;
   cursor: pointer;
 }
 h1,
@@ -94,9 +109,9 @@ p {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #243746;
+  border-bottom: 1px solid #1e293b;
   gap: 20px;
-  background: #101e2b;
+  background: #0f172a;
 }
 .sim-brand {
   display: flex;
