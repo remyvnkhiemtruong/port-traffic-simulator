@@ -102,7 +102,6 @@ export default function App() {
           </span>
           <div>
             <strong>Port Traffic</strong>
-            <small>Không gian mô phỏng tương tác</small>
           </div>
         </div>
         <div className="view-tabs" aria-label="Chế độ hiển thị">
