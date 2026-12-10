@@ -32,7 +32,7 @@ test("simple simulation: drag paused ship and sensors respond, without dashboard
   await expect(page.getByTestId("simulation-clock")).toHaveText("00:00.0");
   await expect(page.getByTestId("selected-x")).toBeVisible();
   await page.screenshot({ path: "artifacts/simulator-2d.png", fullPage: true });
-  await page.getByRole("button", { name: "Đặt lại mô phỏng" }).click();
+  await page.getByRole("button", { name: "Đặt lại" }).click();
   await expect.poll(() => position(page)).toBe(-43);
   await expect(page.getByTestId("sensor-status-A1")).toHaveAttribute(
     "data-active",
@@ -97,7 +97,7 @@ test("drag a ship directly in 3D and continue in 2D", async ({ page }) => {
   await page.getByRole("button", { name: "2D", exact: true }).click();
   await expect.poll(() => position(page)).toBeGreaterThan(-40);
   await page
-    .getByRole("button", { name: "Chạy mô phỏng", exact: true })
+    .getByRole("button", { name: "Bắt đầu", exact: true })
     .click();
   const current = await position(page);
   await expect.poll(() => position(page)).toBeGreaterThan(current);
@@ -158,7 +158,7 @@ test("collision demo auto-pauses, marks the exact pair, keeps contact across 3D 
   );
   await expect(page.getByTestId("collision-marker-2d")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Chạy mô phỏng", exact: true }),
+    page.getByRole("button", { name: "Bắt đầu", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("hull-distance")).toHaveText("0.00");
   await page.screenshot({ path: "artifacts/collision-2d.png", fullPage: true });
@@ -194,7 +194,7 @@ test("grounding demo, draft and water level change real model depth and ESP32 se
     "grounded",
   );
   await expect(
-    page.getByRole("button", { name: "Chạy mô phỏng", exact: true }),
+    page.getByRole("button", { name: "Bắt đầu", exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Chọn tàu PT-001", exact: true })
@@ -203,7 +203,7 @@ test("grounding demo, draft and water level change real model depth and ESP32 se
   await page.screenshot({ path: "artifacts/grounding-2d.png", fullPage: true });
   await page.getByLabel("Mớn nước tàu").fill("0.7");
   await expect(page.getByTestId("grounding-alert")).toHaveCount(0);
-  await page.getByLabel("Mực nước mô phỏng").fill("-1");
+  await page.getByLabel("Mực nước").fill("-1");
   await expect(page.getByTestId("grounding-alert")).toBeVisible();
   await page.getByText("Xem gói tín hiệu cho ESP32", { exact: true }).click();
   const packet = JSON.parse(

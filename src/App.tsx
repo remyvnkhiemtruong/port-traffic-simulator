@@ -125,7 +125,7 @@ export default function App() {
         <main className="scene-workspace">
           <div className="scene-heading">
             <div>
-              <span className="eyebrow">CẢNG MÔ PHỎNG</span>
+              <span className="eyebrow">CẢNG GIAO THÔNG</span>
               <h1>Thử điều khiển luồng tàu</h1>
             </div>
             <span
@@ -227,8 +227,8 @@ export default function App() {
                   <p>
                     {engine.contacts[0].shipIds.join(" ↔ ")} ·{" "}
                     {engine.running
-                      ? "Mô phỏng tiếp tục"
-                      : "Mô phỏng đã tạm dừng"}
+                      ? "Đang chạy"
+                      : "Đã tạm dừng"}
                   </p>
                   <small>Kéo hai tàu tách ra để kết thúc tiếp xúc.</small>
                 </div>
@@ -295,10 +295,10 @@ export default function App() {
                 }
               >
                 {engine.running ? <Pause size={17} /> : <Play size={17} />}{" "}
-                {engine.running ? "Tạm dừng" : "Chạy mô phỏng"}
+                {engine.running ? "Tạm dừng" : "Bắt đầu"}
               </button>
               <button
-                aria-label="Đặt lại mô phỏng"
+                aria-label="Đặt lại"
                 title="Đặt lại"
                 onClick={reset}
               >
@@ -516,7 +516,7 @@ export default function App() {
         </aside>
       </div>
       <footer>
-        Chỉ là mô phỏng tương tác · Không dùng điều khiển giao thông hàng hải
+        Công cụ học tập · Không dùng điều khiển giao thông hàng hải
         thực tế.
       </footer>
     </div>

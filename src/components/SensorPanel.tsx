@@ -11,7 +11,7 @@ export default function SensorPanel() {
       <div className="section-title">
         <Radio size={17} />
         <h2>Cảm biến ESP32 ảo</h2>
-        <span className="live-tag">MÔ PHỎNG</span>
+        <span className="live-tag">CẢM BIẾN ẢO</span>
       </div>
       <p>Tín hiệu được tính từ vị trí tàu và mặt nước.</p>
       <div className="sensor-strip">
@@ -57,7 +57,7 @@ export default function SensorPanel() {
         Mực nước: {engine.waterLevel >= 0 ? "+" : ""}
         {engine.waterLevel.toFixed(1)} đv
         <input
-          aria-label="Mực nước mô phỏng"
+          aria-label="Mực nước"
           type="range"
           min="-1"
           max="1.5"

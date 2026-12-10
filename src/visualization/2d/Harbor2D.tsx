@@ -669,7 +669,7 @@ export default function Harbor2D() {
         <g transform="translate(30,466)">
           <path d="M0 0h80M0-4v8M80-4v8" stroke="#7796a5" />
           <text x="94" y="4" className="map-small">
-            10 đơn vị mô phỏng
+            10 đơn vị
           </text>
         </g>
       </svg>

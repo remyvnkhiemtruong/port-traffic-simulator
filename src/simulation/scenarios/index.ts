@@ -154,7 +154,7 @@ export const getScenario = (id: string): Scenario =>
   id === "free"
     ? {
         id: "free",
-        name: "Mô phỏng tự do",
+        name: "Chế độ tự do",
         description: "Phiên trống để thêm tàu thủ công.",
         expected: "Theo dõi các tín hiệu thực sự phát sinh.",
         ships: [],

@@ -774,7 +774,7 @@ function Harbor3D() {
             <CameraRig mode={mode} />
           </Canvas>
       ) : (
-        <ThreeFallback message={contextLost ? "Kết nối WebGL bị mất. Mô phỏng vẫn tiếp tục." : "Trình duyệt chưa hỗ trợ WebGL 2. Mô phỏng vẫn tiếp tục."} />
+        <ThreeFallback message={contextLost ? "Kết nối WebGL bị mất. Hệ thống vẫn hoạt động." : "Trình duyệt chưa hỗ trợ WebGL 2. Hệ thống vẫn hoạt động."} />
       )}
       <div className="map-corner-label">3D / MÔ HÌNH HÌNH HỌC CỤC BỘ</div>
     </div>

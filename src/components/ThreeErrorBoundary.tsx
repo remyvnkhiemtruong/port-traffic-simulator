@@ -18,7 +18,7 @@ export class ThreeErrorBoundary extends Component<{ children: ReactNode }, { err
   }
   render() {
     return this.state.error ? (
-      <ThreeFallback message="Không tải được mô hình 3D. Trạng thái mô phỏng vẫn được giữ nguyên." />
+      <ThreeFallback message="Không tải được mô hình 3D. Trạng thái hiện tại vẫn được giữ nguyên." />
     ) : this.props.children;
   }
 }

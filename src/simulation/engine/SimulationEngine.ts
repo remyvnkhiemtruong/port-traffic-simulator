@@ -178,11 +178,11 @@ export class SimulationEngine {
       return;
     }
     this.running = true;
-    this.log("user", "start", "Chạy mô phỏng.");
+    this.log("user", "start", "Bắt đầu.");
   }
   pause() {
     this.running = false;
-    this.log("user", "pause", "Tạm dừng mô phỏng.");
+    this.log("user", "pause", "Tạm dừng.");
   }
   spawn(
     direction: Direction,
