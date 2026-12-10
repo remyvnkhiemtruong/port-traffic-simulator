@@ -32,7 +32,7 @@ test("simple simulation: drag paused ship and sensors respond, without dashboard
   await expect(page.getByTestId("simulation-clock")).toHaveText("00:00.0");
   await expect(page.getByTestId("selected-x")).toBeVisible();
   await page.screenshot({ path: "artifacts/simulator-2d.png", fullPage: true });
-  await page.getByRole("button", { name: "Đặt lại" }).click();
+  await page.getByRole("button", { name: "Đặt lại", exact: true }).click();
   await expect.poll(() => position(page)).toBe(-43);
   await expect(page.getByTestId("sensor-status-A1")).toHaveAttribute(
     "data-active",
