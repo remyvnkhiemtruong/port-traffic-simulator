@@ -160,3 +160,47 @@ describe("Virtual ESP32 sensor signals", () => {
     expect(JSON.stringify(p)).not.toContain("PT-001");
   });
 });
+
+describe("Safety restart interlock", () => {
+  it("blocks restart during contact without counting a duplicate collision, and resumes after separation", () => {
+    const { e, a, b } = pair();
+    e.moveShip(a.id, 0, 0);
+    e.moveShip(b.id, 0, 0);
+    const count = e.collisionCount;
+    e.start();
+    expect(e.running).toBe(false);
+    expect(e.collisionCount).toBe(count);
+    e.moveShip(b.id, 20, 0);
+    e.start();
+    expect(e.running).toBe(true);
+  });
+  it("blocks restart while grounded, permits explicit override, and pauses if safety is re-enabled", () => {
+    const e = new SimulationEngine("free");
+    const s = e.spawn("AB");
+    e.moveShip(s.id, -42, 7);
+    e.start();
+    expect(e.running).toBe(false);
+    e.pauseOnGrounding = false;
+    e.start();
+    expect(e.running).toBe(true);
+    e.pauseOnGrounding = true;
+    e.refreshManualState();
+    expect(e.running).toBe(false);
+    e.moveShip(s.id, -42, 0);
+    e.start();
+    expect(e.running).toBe(true);
+    expect(e.groundingCount).toBe(1);
+  });
+  it("pauses on an existing contact when collision safety is re-enabled", () => {
+    const { e, a, b } = pair();
+    e.pauseOnCollision = false;
+    e.moveShip(a.id, 0, 0);
+    e.moveShip(b.id, 0, 0);
+    e.start();
+    expect(e.running).toBe(true);
+    e.pauseOnCollision = true;
+    e.refreshManualState();
+    expect(e.running).toBe(false);
+    expect(e.collisionCount).toBe(1);
+  });
+});

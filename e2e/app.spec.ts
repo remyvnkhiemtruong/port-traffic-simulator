@@ -21,7 +21,7 @@ async function dragShip(page: Page, dx: number, dy = 0, id = "PT-001") {
 test("simple simulation: drag paused ship and sensors respond, without dashboard navigation", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(
     page.getByRole("heading", { name: "Thử điều khiển luồng tàu" }),
   ).toBeVisible();
@@ -42,7 +42,7 @@ test("simple simulation: drag paused ship and sensors respond, without dashboard
 test("drag remains accurate after zoom and pan; movement survives switching views", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Phóng to bản đồ" }).click();
   await page.getByRole("button", { name: "Phóng to bản đồ" }).click();
   const svg = page.getByRole("img", { name: "Bản đồ cảng 2D" }),
@@ -73,7 +73,7 @@ test("drag remains accurate after zoom and pan; movement survives switching view
 test("drag a ship directly in 3D and continue in 2D", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "3D", exact: true }).click();
   await page.getByLabel("Góc nhìn 3D").selectOption("top");
   await page.waitForTimeout(900);
@@ -106,7 +106,7 @@ test("drag a ship directly in 3D and continue in 2D", async ({ page }) => {
 test("ship controls, conflict scenario, clear and responsive layout", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByLabel("Loại tàu thêm mới").selectOption("transport");
   await page.getByRole("button", { name: "Từ A → B", exact: true }).click();
   await expect(
@@ -140,7 +140,7 @@ test("collision demo auto-pauses, marks the exact pair, keeps contact across 3D 
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("./");
   await page
     .getByRole("button", { name: "Thử tình huống va chạm", exact: true })
     .click();
@@ -181,7 +181,7 @@ test("collision demo auto-pauses, marks the exact pair, keeps contact across 3D 
 test("grounding demo, draft and water level change real model depth and ESP32 sensor packet", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page
     .getByRole("button", { name: "Thử nguy cơ mắc cạn", exact: true })
     .click();
@@ -219,4 +219,36 @@ test("grounding demo, draft and water level change real model depth and ESP32 se
   });
   await page.getByLabel("Góc nhìn 3D").selectOption("grounding");
   await expect(page.getByTestId("grounding-alert")).toBeVisible();
+});
+
+test("production entry and assets load at the configured Pages base", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("response", (response) => {
+    if (response.url().startsWith("http://127.0.0.1:4180/") && response.status() >= 400)
+      errors.push(`${response.status()} ${response.url()}`);
+  });
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Thử điều khiển luồng tàu" })).toBeVisible();
+  const base = process.env.VITE_BASE_PATH || "/";
+  expect(new URL(page.url()).pathname).toBe(base.endsWith("/") ? base : base + "/");
+  expect(errors).toEqual([]);
+});
+
+test("unsupported WebGL allows a return to 2D without resetting the simulation", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = new Proxy(original, {
+      apply(target, receiver, args) {
+        if (["webgl", "webgl2", "experimental-webgl"].includes(args[0])) return null;
+        return Reflect.apply(target, receiver, args);
+      },
+    });
+  });
+  await page.goto("./");
+  const before = await position(page);
+  await page.getByRole("button", { name: "3D", exact: true }).click();
+  await expect(page.getByTestId("webgl-fallback")).toBeVisible();
+  await page.getByRole("button", { name: "Quay về 2D", exact: true }).click();
+  await expect.poll(() => position(page)).toBe(before);
 });

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, useRef, useEffect } from "react";
+import { ThreeErrorBoundary } from "./components/ThreeErrorBoundary";
 import {
   Anchor,
   ArrowLeftRight,
@@ -170,11 +171,11 @@ export default function App() {
           <div className={`scene-stage ${view === "split" ? "split" : ""}`}>
             {view !== "3d" && <Harbor2D />}
             {view !== "2d" && (
-              <Suspense
-                fallback={<div className="empty">Đang tải mô hình 3D…</div>}
-              >
-                <Harbor3D />
-              </Suspense>
+              <ThreeErrorBoundary>
+                <Suspense fallback={<div className="empty">Đang tải mô hình 3D…</div>}>
+                  <Harbor3D />
+                </Suspense>
+              </ThreeErrorBoundary>
             )}
             <div className="scene-layers" aria-label="Lớp hiển thị">
               <button
@@ -288,6 +289,8 @@ export default function App() {
             <div className="playback-left">
               <button
                 className="primary"
+                disabled={!engine.running && engine.safetyBlocked}
+                title={engine.safetyBlocked ? "Tách tàu hoặc đưa tàu về vùng đủ sâu trước khi chạy lại" : undefined}
                 onClick={() =>
                   engine.running ? engine.pause() : engine.start()
                 }

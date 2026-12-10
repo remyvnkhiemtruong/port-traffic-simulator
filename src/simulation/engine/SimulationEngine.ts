@@ -166,7 +166,17 @@ export class SimulationEngine {
     }
     return e;
   }
+  get safetyBlocked() {
+    return (this.pauseOnCollision && this.collisionNow) ||
+      (this.pauseOnGrounding && this.groundingNow);
+  }
   start() {
+    this.refreshManualState();
+    if (this.safetyBlocked) {
+      this.running = false;
+      this.log("user", "start-blocked", "Tách tàu hoặc đưa tàu về vùng đủ sâu trước khi chạy lại.");
+      return;
+    }
     this.running = true;
     this.log("user", "start", "Chạy mô phỏng.");
   }
@@ -280,9 +290,9 @@ export class SimulationEngine {
           "grounding",
           `${a.shipId} chạm đáy mô hình: sâu ${a.depth.toFixed(2)}, mớn ${a.draft.toFixed(2)}.`,
         );
-        if (this.pauseOnGrounding) this.running = false;
       }
     }
+    if (this.pauseOnGrounding && this.groundingNow) this.running = false;
   }
   private evaluateCollisions() {
     const active = this.ships.filter((s) => s.status !== "completed"),
@@ -326,7 +336,6 @@ export class SimulationEngine {
             "collision-start",
             `Va chạm hình học: ${a.id} và ${b.id}.`,
           );
-          if (this.pauseOnCollision) this.running = false;
         }
       }
     for (const old of this.contacts)
@@ -343,6 +352,7 @@ export class SimulationEngine {
       }
     this.contacts = contacts;
     this.closestPair = closest;
+    if (this.pauseOnCollision && this.collisionNow) this.running = false;
   }
   private evaluateTruth() {
     for (const s of this.ships) {

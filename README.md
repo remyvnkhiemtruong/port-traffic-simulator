@@ -71,7 +71,7 @@ npx playwright install chromium
 npm run test:e2e                  # E2E tests against production build on port 4180
 ```
 
-Deployed automatically to GitHub Pages via GitHub Actions on pushes to `main`.
+Deployed automatically to GitHub Pages via GitHub Actions on pushes to `main`, after unit tests and Chromium end-to-end tests pass against the production Pages base path. To reproduce that base locally on macOS/Linux: `VITE_BASE_PATH=/port-traffic-simulator/ npm run test:e2e`.
 
 > **Note:** Update `VITE_BASE_PATH=/port-traffic-simulator/` in the GitHub Pages workflow to match the repository name. This is an educational simulation tool and is not intended for real maritime navigation or traffic control.
 

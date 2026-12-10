@@ -1,11 +1,10 @@
 import {
-  Component,
+  memo,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ComponentRef,
-  type ReactNode,
 } from "react";
 import {
   Canvas,
@@ -21,6 +20,7 @@ import type { Ship } from "../../types";
 import { localHull } from "../../simulation/geometry/hulls";
 import type { CollisionContact } from "../../simulation/geometry/types";
 import { DEPTH_ZONES } from "../../simulation/environment/bathymetry";
+import { ThreeFallback } from "../../components/ThreeErrorBoundary";
 type CameraMode =
   "iso" | "top" | "overview" | "follow" | "free" | "collision" | "grounding";
 // CanvasTexture sprites stay inside the WebGL scene. They avoid a second DOM
@@ -90,7 +90,7 @@ function Label3D({
     </sprite>
   );
 }
-function Water() {
+const Water = memo(function Water() {
   const material = useRef<THREE.ShaderMaterial>(null);
   const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
   useFrame(({ clock }) => {
@@ -108,7 +108,7 @@ function Water() {
       />
     </mesh>
   );
-}
+});
 function ShipModel({ ship }: { ship: Ship }) {
   const group = useRef<THREE.Group>(null),
     set = useAppStore((s) => s.set),
@@ -462,6 +462,9 @@ function Environment() {
       ),
     [],
   );
+  const depthOutlines = useMemo(() => DEPTH_ZONES.map((z) =>
+    z.polygon.concat(z.polygon[0]).map((p) => [p.x, 0.04, p.y] as [number, number, number])
+  ), []);
   const signalColor = engine.collisionNow
     ? "#ff6575"
     : a.warning
@@ -491,9 +494,7 @@ function Environment() {
               />
             </mesh>
             <Line
-              points={z.polygon
-                .concat(z.polygon[0])
-                .map((p) => [p.x, 0.04, p.y] as [number, number, number])}
+              points={depthOutlines[i]}
               color="#cfbd7f"
               transparent
               opacity={0.35}
@@ -704,26 +705,21 @@ function Environment() {
     </>
   );
 }
-class WebGLErrorBoundary extends Component<
-  { children: ReactNode },
-  { error: boolean }
-> {
-  state = { error: false };
-  static getDerivedStateFromError() {
-    return { error: true };
-  }
-  render() {
-    return this.state.error ? (
-      <div className="empty">
-        Không khởi tạo được WebGL. Chọn chế độ 2D để tiếp tục mô phỏng.
-      </div>
-    ) : (
-      this.props.children
-    );
-  }
+function ContextLossListener({ onLost }: { onLost: (lost: boolean) => void }) {
+  const canvas = useThree((s) => s.gl.domElement);
+  useEffect(() => {
+    const lost = (event: Event) => {
+      event.preventDefault();
+      onLost(true);
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    return () => canvas.removeEventListener("webglcontextlost", lost);
+  }, [canvas, onLost]);
+  return null;
 }
-export default function Harbor3D() {
+function Harbor3D() {
   const [mode, setMode] = useState<CameraMode>("iso");
+  const [contextLost, setContextLost] = useState(false);
   const quality = useAppStore((s) => s.quality);
   const selected = useAppStore((s) => s.selected);
   const engine = useAppStore((s) => s.engine);
@@ -762,28 +758,27 @@ export default function Harbor3D() {
           </option>
         </select>
       </div>
-      {supported ? (
-        <WebGLErrorBoundary>
+      {supported && !contextLost ? (
           <Canvas
             dpr={quality === "low" ? 1 : [1, 1.5]}
             camera={{ position: [55, 63, 65], fov: 45, near: 0.1, far: 500 }}
             gl={{
               antialias: quality === "high",
-              powerPreference: "high-performance",
+              powerPreference: quality === "high" ? "high-performance" : "low-power",
             }}
           >
             <color attach="background" args={["#0d2432"]} />
             <fog attach="fog" args={["#0d2432", 130, 250]} />
+            <ContextLossListener onLost={setContextLost} />
             <Environment />
             <CameraRig mode={mode} />
           </Canvas>
-        </WebGLErrorBoundary>
       ) : (
-        <div className="empty">
-          Trình duyệt chưa hỗ trợ WebGL 2. Mô phỏng vẫn tiếp tục; hãy chọn 2D.
-        </div>
+        <ThreeFallback message={contextLost ? "Kết nối WebGL bị mất. Mô phỏng vẫn tiếp tục." : "Trình duyệt chưa hỗ trợ WebGL 2. Mô phỏng vẫn tiếp tục."} />
       )}
       <div className="map-corner-label">3D / MÔ HÌNH HÌNH HỌC CỤC BỘ</div>
     </div>
   );
 }
+
+export default memo(Harbor3D);

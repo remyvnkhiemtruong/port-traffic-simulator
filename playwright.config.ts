@@ -1,4 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
+const basePath = process.env.VITE_BASE_PATH || "/";
+const baseURL = `http://127.0.0.1:4180${basePath.endsWith("/") ? basePath : `${basePath}/`}`;
 export default defineConfig({
   testDir: "./e2e",
   timeout: 90000,
@@ -7,7 +9,7 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:4180",
+    baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -29,7 +31,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run test:serve",
-    url: "http://127.0.0.1:4180",
+    url: baseURL,
     reuseExistingServer: false,
     timeout: 90000,
   },
